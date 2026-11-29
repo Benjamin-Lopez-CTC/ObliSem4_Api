@@ -33,6 +33,12 @@ ConnectionStrings__DefaultConnection="Server=localhost;Port=3306;Database=ObliSe
 Jwt__Key=CLAVE_ALEATORIA_DE_AL_MENOS_32_CARACTERES
 Jwt__Issuer=ObliSem4Api
 Jwt__Audience=ObliSem4Client
+
+Smtp__Host=smtp.gmail.com
+Smtp__Port=587
+Smtp__User=tu_correo@gmail.com
+Smtp__Password=TU_APP_PASSWORD_DE_16_CARACTERES
+Smtp__From=tu_correo@gmail.com
 ```
 
 Podés generar una clave segura para `Jwt__Key` con:
@@ -40,6 +46,8 @@ Podés generar una clave segura para `Jwt__Key` con:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 *(La API valida al iniciar que `Jwt__Key` exista y tenga al menos 32 caracteres).*
+
+> **Configuración SMTP (correo):** Si usás Gmail, `Smtp__Password` debe ser una **Contraseña de aplicación** (App Password de 16 caracteres, generada desde la cuenta de Google con verificación en 2 pasos activada), no la contraseña normal de la cuenta. También podés usar un servicio de pruebas como Mailtrap.
 
 ### 3. Restaurar paquetes y aplicar migraciones
 Desde la carpeta del proyecto (`ObliSem4Api/`):
@@ -84,6 +92,14 @@ En Postman, en los endpoints que requieren autenticación, ir a la pestaña **Au
    UPDATE Users SET Role = 'Admin' WHERE Email = 'usuario@gmail.com';
    ```
 2. Volvé a hacer `POST /api/users/login` para obtener un **nuevo token** con el rol actualizado.
+
+### Paso 4: Probar recordatorios por correo (tareas de prioridad alta)
+Al iniciar la API (y luego cada 15 minutos), un servicio en segundo plano (`DueTaskReminderService`) busca tareas con prioridad `"high"`, sin completar, que venzan dentro de las próximas **48 horas** y con `DueEmailSent = false`. Por cada una envía un único correo al email del usuario y marca `DueEmailSent = true`.
+
+Para probarlo:
+1. Registrá un usuario con un correo real al que tengas acceso (o configurá Mailtrap en `.env`).
+2. Creá una tarea con `POST /api/tasks`, `"priority": "high"` y un `"dueDate"` dentro de los próximos 2 días.
+3. Reiniciá la API para disparar la verificación inicial de inmediato y revisá tu bandeja de entrada (y la consola de la API).
 
 ---
 

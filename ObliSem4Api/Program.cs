@@ -2,7 +2,6 @@ using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using ObliSem4Api.Data;
-using ObliSem4Api.DTO;
 using ObliSem4Api.Interfaces;
 using ObliSem4Api.Models;
 using ObliSem4Api.Repository;
@@ -46,12 +45,15 @@ builder.Services
         {
             ValidateIssuer = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
+
             ValidateAudience = true,
             ValidAudience = builder.Configuration["Jwt:Audience"],
+            
             ValidateLifetime = true,
+            
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+                Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
@@ -66,6 +68,10 @@ builder.Services.AddScoped<ITasksRepository, TasksRepository>();
 // Users
 builder.Services.AddScoped<IUsersService, UsersService>();
 builder.Services.AddScoped<IUsersRepository, UsersRepository>();
+
+// E,ail y recordatorios automaticos
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddHostedService<DueTaskReminderService>();
 
 var app = builder.Build();
 

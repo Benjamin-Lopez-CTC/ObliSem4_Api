@@ -154,5 +154,29 @@ namespace ObliSem4Api.Repository
             await _context.Tasks.AddAsync(tarea);
             await _context.SaveChangesAsync();
         }
+
+        // Obtiene todas las tareas con prioridad alta que estan por vencer que no enviaron el correo
+        public async Task<List<Tasks>> GetHighPriorityDueSoonAsync(DateTime nowUtc, DateTime limitUtc)
+        {
+            return await _context.Tasks
+                .Include(t => t.User)
+                .Where(t => t.Priority == "high"
+                    && t.DueDate.HasValue
+                    && t.DueDate.Value >= nowUtc
+                    && t.DueDate.Value <= limitUtc
+                    && t.CompletedAt == null
+                    && !t.DueEmailSent)
+                .ToListAsync();
+        }
+
+        // Marca una tarea como ya notificada por correo
+        public async Task MarkDueEmailSentAsync(int taskId)
+        {
+            var tarea = await _context.Tasks.FindAsync(taskId);
+            if (tarea == null) return;
+
+            tarea.DueEmailSent = true;
+            await _context.SaveChangesAsync();
+        }
     }
 }
