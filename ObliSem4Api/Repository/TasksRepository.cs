@@ -53,7 +53,15 @@ namespace ObliSem4Api.Repository
                     AttachmentKey = e.AttachmentKey,
                     AttachmentName = e.AttachmentName,
                     AttachmentType = e.AttachmentType,
-                    AttachmentUrl = e.AttachmentUrl
+                    AttachmentUrl = e.AttachmentUrl,
+                    Subtasks = e.Subtasks != null
+                        ? e.Subtasks.Select(s => new SubtaskReadDto
+                        {
+                            Id = s.Id,
+                            Description = s.Description,
+                            IsCompleted = s.IsCompleted
+                        }).ToList()
+                        : new List<SubtaskReadDto>()
                 })
                 .ToListAsync();
 
@@ -107,7 +115,15 @@ namespace ObliSem4Api.Repository
                     AttachmentName = e.AttachmentName,
                     AttachmentType = e.AttachmentType,
                     AttachmentUrl = e.AttachmentUrl,
-                    CreatorEmail = e.User.Email
+                    CreatorEmail = e.User.Email,
+                    Subtasks = e.Subtasks != null
+                        ? e.Subtasks.Select(s => new SubtaskReadDto
+                        {
+                            Id = s.Id,
+                            Description = s.Description,
+                            IsCompleted = s.IsCompleted
+                        }).ToList()
+                        : new List<SubtaskReadDto>()
                 })
                 .ToListAsync();
 
@@ -158,7 +174,9 @@ namespace ObliSem4Api.Repository
 
         public async Task<Tasks?> GetByIdAsync(int id)
         {
-            return await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id);
+            return await _context.Tasks
+                .Include(t => t.Subtasks)
+                .FirstOrDefaultAsync(t => t.Id == id);
         }
 
         public async Task<Tasks?> GetByIdIncludingDeletedAsync(int id)
@@ -166,6 +184,15 @@ namespace ObliSem4Api.Repository
             return await _context.Tasks
                 .IgnoreQueryFilters()
                 .FirstOrDefaultAsync(t => t.Id == id);
+        }
+
+        public async Task<List<Tasks>> GetAllByUserIdAsync(int userId)
+        {
+            return await _context.Tasks
+                .Where(t => t.UserId == userId)
+                .Include(t => t.Subtasks)
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         // Crea una nueva tarea para el usuario actualmente en sesion.
@@ -241,7 +268,7 @@ namespace ObliSem4Api.Repository
             await _context.SaveChangesAsync();
             return true;
         }
- 
+
         // Obtiene todas las tareas con prioridad alta que estan por vencer que no enviaron el correo
         public async Task<List<Tasks>> GetHighPriorityDueSoonAsync(DateTime nowUtc, DateTime limitUtc)
         {
@@ -264,6 +291,20 @@ namespace ObliSem4Api.Repository
 
             tarea.DueEmailSent = true;
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> ToggleSubtaskAsync(int taskId, int subtaskId, int userId)
+        {
+            var subtask = await _context.Subtasks
+                .FirstOrDefaultAsync(s => s.Id == subtaskId
+                    && s.TaskId == taskId
+                    && s.Task.UserId == userId);
+
+            if (subtask == null) return false;
+
+            subtask.IsCompleted = !subtask.IsCompleted;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

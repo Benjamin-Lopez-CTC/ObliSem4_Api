@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using ObliSem4Api.DTO;
 using ObliSem4Api.DTO.Filters;
 using ObliSem4Api.DTO.Tasks;
 using ObliSem4Api.Interfaces;
@@ -44,7 +45,13 @@ namespace ObliSem4Api.Service
                 AttachmentKey = task.AttachmentKey,
                 AttachmentName = task.AttachmentName,
                 AttachmentType = task.AttachmentType,
-                AttachmentUrl = task.AttachmentUrl
+                AttachmentUrl = task.AttachmentUrl,
+                Subtasks = task.Subtasks?.Select(s => new SubtaskReadDto
+                {
+                    Id = s.Id,
+                    Description = s.Description,
+                    IsCompleted = s.IsCompleted
+                }).ToList() ?? new List<SubtaskReadDto>()
             };
         }
 
@@ -229,6 +236,7 @@ namespace ObliSem4Api.Service
             var ok = await _repository.SoftDeleteAsync(id, userId);
             if (!ok) throw new KeyNotFoundException($"No se encontró la tarea con ID {id}.");
         }
+
         public async Task RestoreAsync(int id, int userId)
         {
             ValidarId(id);
@@ -251,6 +259,61 @@ namespace ObliSem4Api.Service
             {
                 await _cloudinary.DeleteFileAsync(attachmentKey);
             }
+        }
+
+        public async Task ToggleSubtaskAsync(int taskId, int subtaskId, int userId)
+        {
+            ValidarId(taskId);
+            if (subtaskId <= 0)
+                throw new ArgumentException("El ID de la subtarea es obligatorio.");
+
+            var ok = await _repository.ToggleSubtaskAsync(taskId, subtaskId, userId);
+            if (!ok)
+                throw new KeyNotFoundException($"No se encontro la subtarea con ID {subtaskId} en la tarea {taskId}.");
+        }
+
+        public async Task<DashboardDto> GetDashboardAsync(int userId)
+        {
+            var tasks = await _repository.GetAllByUserIdAsync(userId);
+            var todayStart = DateTime.UtcNow.Date;
+            var tomorrowStart = todayStart.AddDays(1);
+            var upcomingEnd = todayStart.AddDays(8); // Próximos 7 días
+            var today = tasks
+                .Where(t => t.CompletedAt == null && t.DueDate.HasValue && t.DueDate.Value >= todayStart && t.DueDate.Value < tomorrowStart)
+                .OrderBy(t => t.DueDate)
+                .Select(ToReadDto)
+                .ToList();
+            var upcoming = tasks
+                .Where(t => t.CompletedAt == null && t.DueDate.HasValue && t.DueDate.Value >= tomorrowStart && t.DueDate.Value < upcomingEnd)
+                .OrderBy(t => t.DueDate)
+                .Select(ToReadDto)
+                .ToList();
+            var overdue = tasks
+                .Where(t => t.CompletedAt == null && t.DueDate.HasValue && t.DueDate.Value < todayStart)
+                .OrderBy(t => t.DueDate)
+                .Select(ToReadDto)
+                .ToList();
+            var completedTasks = tasks.Where(t => t.CompletedAt != null).ToList();
+            var completedWithDueDate = completedTasks.Where(t => t.DueDate.HasValue).ToList();
+            var onTimeCount = completedWithDueDate.Count(t => t.CompletedAt!.Value <= t.DueDate!.Value);
+            return new DashboardDto
+            {
+                Today = today,
+                TodayCount = today.Count,
+                Upcoming = upcoming,
+                UpcomingCount = upcoming.Count,
+                Overdue = overdue,
+                OverdueCount = overdue.Count,
+                Stats = new DashboardStatsDto
+                {
+                    Completed = completedTasks.Count,
+                    Pending = tasks.Count(t => t.CompletedAt == null),
+                    Overdue = overdue.Count,
+                    OnTimePercent = completedWithDueDate.Count == 0
+                        ? 0
+                        : onTimeCount * 100 / completedWithDueDate.Count
+                }
+            };
         }
 
         private static void NormalizeAndValidateFilter(TaskFilterDto filter)

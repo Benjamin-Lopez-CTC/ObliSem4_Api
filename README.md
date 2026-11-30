@@ -71,6 +71,7 @@ dotnet run
 La API quedará disponible en:
 - **HTTP:** `http://localhost:5026`
 - **HTTPS:** `https://localhost:7287` *(si Postman rechaza el certificado de desarrollo, usá HTTP o desactivá SSL verification en Settings).*
+- **Swagger UI (solo en desarrollo):** `http://localhost:5026/swagger`
 
 ---
 
@@ -144,8 +145,14 @@ Para probarlo:
 | `GET` | `/api/tasks/{id}` | Bearer | Obtener una tarea por ID |
 | `POST` | `/api/tasks` | Bearer | Crear tarea (soporta zona geográfica y lista de subtareas opcionales) |
 | `PATCH` | `/api/tasks/{id}/complete` | Bearer | Marcar tarea como completada (valida distancia con Haversine si tiene zona) |
+| `PATCH` | `/api/tasks/{taskId}/subtasks/{subtaskId}/toggle` | Bearer | Alternar estado completado/pendiente de una subtarea |
 | `POST` | `/api/tasks/{id}/attachment` | Bearer | Subir archivo adjunto único a Cloudinary (`form-data`, clave `file`, máx. 10 MB) |
 | `DELETE` | `/api/tasks/{id}` | Bearer | Soft delete (enviar a papelera) |
 | `PATCH` | `/api/tasks/{id}/restore` | Bearer | Restaurar tarea desde la papelera |
 | `GET` | `/api/tasks/admin` | Admin | Listar tareas paginadas de todos los usuarios (incluye `creatorEmail` y filtro por `userId`) |
 | `DELETE` | `/api/tasks/{id}/hard` | Admin | Borrado definitivo en base de datos y eliminación del adjunto en Cloudinary |
+
+### Dashboard (`/api/dashboard`)
+| Método | Ruta | Auth | Descripción |
+|---|---|---|---|
+| `GET` | `/api/dashboard` | Bearer | Resumen del usuario: tareas de hoy, próximas (7 días), vencidas y estadísticas (`completed`, `pending`, `overdue`, `onTimePercent`) |

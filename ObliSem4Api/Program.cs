@@ -57,6 +57,21 @@ builder.Services
         };
     });
 
+// CORS (permite conexiones entre Blazor y Expo)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowClients", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 //Projects
 builder.Services.AddScoped<IProjectsRepository, ProjectsRepository>();
 builder.Services.AddScoped<IProjectsService, ProjectsService>();
@@ -81,10 +96,13 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AllowClients");
 
 app.UseAuthentication();
 app.UseAuthorization();

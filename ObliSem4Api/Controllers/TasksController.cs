@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using ObliSem4Api.DTO;
 using ObliSem4Api.DTO.Filters;
 using ObliSem4Api.DTO.Tasks;
 using ObliSem4Api.Interfaces;
+using System.Security.Claims;
 
 namespace ObliSem4Api.Controllers
 {
@@ -249,6 +250,54 @@ namespace ObliSem4Api.Controllers
             catch (KeyNotFoundException ex)
             {
                 return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        // PATCH: api/tasks/{taskId}/subtasks/{subtaskId}/toggle
+        [HttpPatch("{taskId:int}/subtasks/{subtaskId:int}/toggle")]
+        public async Task<IActionResult> ToggleSubtask(int taskId, int subtaskId)
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                await _service.ToggleSubtaskAsync(taskId, subtaskId, userId);
+                return NoContent();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        // GET: api/dashboard
+        [HttpGet("/api/dashboard")]
+        public async Task<ActionResult<DashboardDto>> GetDashboard()
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                var dashboard = await _service.GetDashboardAsync(userId);
+                return Ok(dashboard);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
             }
             catch (Exception)
             {
