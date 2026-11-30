@@ -39,6 +39,10 @@ Smtp__Port=587
 Smtp__User=tu_correo@gmail.com
 Smtp__Password=TU_APP_PASSWORD_DE_16_CARACTERES
 Smtp__From=tu_correo@gmail.com
+
+Cloudinary__CloudName=TU_CLOUD_NAME
+Cloudinary__ApiKey=TU_API_KEY
+Cloudinary__ApiSecret=TU_API_SECRET
 ```
 
 Podés generar una clave segura para `Jwt__Key` con:
@@ -48,6 +52,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 *(La API valida al iniciar que `Jwt__Key` exista y tenga al menos 32 caracteres).*
 
 > **Configuración SMTP (correo):** Si usás Gmail, `Smtp__Password` debe ser una **Contraseña de aplicación** (App Password de 16 caracteres, generada desde la cuenta de Google con verificación en 2 pasos activada), no la contraseña normal de la cuenta. También podés usar un servicio de pruebas como Mailtrap.
+>
+> **Configuración Cloudinary (archivos adjuntos):** Creá una cuenta gratuita en [Cloudinary](https://cloudinary.com/) y copiá `Cloud Name`, `API Key` y `API Secret` desde el Dashboard en el archivo `.env`.
 
 ### 3. Restaurar paquetes y aplicar migraciones
 Desde la carpeta del proyecto (`ObliSem4Api/`):
@@ -101,6 +107,10 @@ Para probarlo:
 2. Creá una tarea con `POST /api/tasks`, `"priority": "high"` y un `"dueDate"` dentro de los próximos 2 días.
 3. Reiniciá la API para disparar la verificación inicial de inmediato y revisá tu bandeja de entrada (y la consola de la API).
 
+### Paso 5: Probar archivos adjuntos y validación por zona en tareas
+- **Adjuntar archivo (Cloudinary):** `POST http://localhost:5026/api/tasks/{id}/attachment` con Bearer token → Body → **form-data** → clave `file` (tipo **File**, hasta 10 MB, cualquier tipo de archivo). Cada tarea admite un único adjunto y no se puede modificar una vez subido.
+- **Completar tarea con zona geográfica:** `PATCH http://localhost:5026/api/tasks/{id}/complete` enviando `{ "zoneLatitude": ..., "zoneLongitude": ... }`. Si la ubicación está fuera del radio definido devuelve `403 Forbidden`; si está dentro (o la tarea no tiene zona, incluso con body vacío) devuelve `204 No Content`.
+
 ---
 
 ## Endpoints disponibles
@@ -131,4 +141,11 @@ Para probarlo:
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | `GET` | `/api/tasks` | Bearer | Listar tareas paginadas del usuario con filtros opcionales por query |
-| `POST` | `/api/tasks` | Bearer | Crear tarea |
+| `GET` | `/api/tasks/{id}` | Bearer | Obtener una tarea por ID |
+| `POST` | `/api/tasks` | Bearer | Crear tarea (soporta zona geográfica y lista de subtareas opcionales) |
+| `PATCH` | `/api/tasks/{id}/complete` | Bearer | Marcar tarea como completada (valida distancia con Haversine si tiene zona) |
+| `POST` | `/api/tasks/{id}/attachment` | Bearer | Subir archivo adjunto único a Cloudinary (`form-data`, clave `file`, máx. 10 MB) |
+| `DELETE` | `/api/tasks/{id}` | Bearer | Soft delete (enviar a papelera) |
+| `PATCH` | `/api/tasks/{id}/restore` | Bearer | Restaurar tarea desde la papelera |
+| `GET` | `/api/tasks/admin` | Admin | Listar tareas paginadas de todos los usuarios (incluye `creatorEmail` y filtro por `userId`) |
+| `DELETE` | `/api/tasks/{id}/hard` | Admin | Borrado definitivo en base de datos y eliminación del adjunto en Cloudinary |
