@@ -69,9 +69,12 @@ builder.Services.AddScoped<ITasksRepository, TasksRepository>();
 builder.Services.AddScoped<IUsersService, UsersService>();
 builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 
-// E,ail y recordatorios automaticos
+// Email y recordatorios automaticos
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddHostedService<DueTaskReminderService>();
+
+// Cloudinary
+builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 
 var app = builder.Build();
 

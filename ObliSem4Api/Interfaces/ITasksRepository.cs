@@ -6,16 +6,17 @@ namespace ObliSem4Api.Interfaces
 {
     public interface ITasksRepository
     {
-        //Get all con filtros opcionales
         Task<PagedResult<TaskReadDto>> GetFilteredAsync(int userId, TaskFilterDto filter);
-
-        //Crea una nueva tarea para el usuario actualmente en sesion.
+        Task<PagedResult<TaskAdminReadDto>> GetAllAdminAsync(TaskFilterDto filter);
+        Task<Tasks?> GetByIdAsync(int id);
+        Task<Tasks?> GetByIdIncludingDeletedAsync(int id);
         Task CreateAsync(Tasks tarea);
-
-        // Obtiene todas las tareas con prioridad alta que estan por vencer
+        Task<bool> CompleteAsync(int id, int userId);
+        Task<bool> SetAttachmentAsync(int id, int userId, string key, string name, string type, string url);
+        Task<bool> SoftDeleteAsync(int id, int userId);
+        Task<bool> RestoreAsync(int id, int userId);
+        Task<bool> HardDeleteAsync(int id);
         Task<List<Tasks>> GetHighPriorityDueSoonAsync(DateTime nowUtc, DateTime limitUtc);
-
-        // Marca el campo DueEmailSent como true para avisar que ya se envio el correo de alta prioridad
         Task MarkDueEmailSentAsync(int taskId);
     }
 }

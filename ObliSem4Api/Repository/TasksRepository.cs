@@ -23,121 +23,39 @@ namespace ObliSem4Api.Repository
                 .Where(t => t.UserId == userId)
                 .AsNoTracking();
 
-            //Validaciones
-
-            if (filter.Page < 1)
-            {
-                filter.Page = 1;
-            }
-
-            if (filter.PageSize < 1)
-            {
-                filter.PageSize = 10;
-            }
-
-            if (filter.PageSize > 100)
-            {
-                filter.PageSize = 100;
-            }
-
-            if (filter.ProjectId.HasValue)
-            {
-                query = query.Where(e => e.ProjectId == filter.ProjectId.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.Title))
-            {
-                query = query.Where(e => e.Title.Contains(filter.Title));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.Description))
-            {
-                query = query.Where(e => e.Description.Contains(filter.Description));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.Priority))
-            {
-                query = query.Where(e => e.Priority == filter.Priority);
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.AccentColor))
-            {
-                query = query.Where(e => e.AccentColor == filter.AccentColor);
-            }
-
-            if (filter.DueDate.HasValue)
-            {
-                query = query.Where(e => e.DueDate.HasValue && e.DueDate.Value.Date == filter.DueDate.Value.Date);
-            }
-
-            if (filter.CompletedAt.HasValue)
-            {
-                query = query.Where(e => e.CompletedAt.HasValue && e.CompletedAt.Value.Date == filter.CompletedAt.Value.Date);
-            }
-
-            if (filter.CreatedAt.HasValue)
-            {
-                query = query.Where(e => e.CreatedAt.Date == filter.CreatedAt.Value.Date);
-            }
-
-            if (filter.IsDeleted)
-            {
-                query = query.IgnoreQueryFilters()
-                    .Where(e => e.UserId == userId && e.IsDeleted == true);
-            }
-
-            if (filter.HasSubtasks)
-            {
-                query = query.Where(e => e.Subtasks!.Any());
-            }
-
-            if (filter.HasLocation)
-            {
-                query = query.Where(e => e.ZoneLatitude != null && e.ZoneLongitude != null);
-            }
-
-            if (filter.HasAttachment)
-            {
-                query = query.Where(e => e.AttachmentKey != null);
-            }
+            query = ApplyFilters(query, filter, userId);
 
             //Cantidad de registros, paginacion y query final
-
             int total = await query.CountAsync();
-
             query = query.OrderBy(e => e.Title).ThenBy(e => e.Id);
-
             int salto = (filter.Page - 1) * filter.PageSize;
 
             var tasks = await query
-            .Skip(salto)
-            .Take(filter.PageSize)
-            .Select(e => new TaskReadDto
-            {
-                IdProject = e.ProjectId,
-                Title = e.Title,
-                Description = e.Description,
-                Priority = e.Priority,
-                DueDate = e.DueDate,
-                CompletedAt = e.CompletedAt,
-                IsDeleted = e.IsDeleted,
-                DueEmailSent = e.DueEmailSent,
-                AccentColor = e.AccentColor,
-                CreatedAt = e.CreatedAt,
-
-                // Ubicacion (opcional)
-                ZoneLatitude = e.ZoneLatitude,
-                ZoneLongitude = e.ZoneLongitude,
-                ZoneRadiusMeters = e.ZoneRadiusMeters,
-                ZoneAddress = e.ZoneAddress,
-
-                // Archivo (opcional)
-                AttachmentKey = e.AttachmentKey,
-                AttachmentName = e.AttachmentName,
-                AttachmentType = e.AttachmentType,
-                AttachmentUrl = e.AttachmentUrl
-            })
-            .ToListAsync();
+                .Skip(salto)
+                .Take(filter.PageSize)
+                .Select(e => new TaskReadDto
+                {
+                    Id = e.Id,
+                    IdProject = e.ProjectId,
+                    Title = e.Title,
+                    Description = e.Description,
+                    Priority = e.Priority,
+                    DueDate = e.DueDate,
+                    CompletedAt = e.CompletedAt,
+                    IsDeleted = e.IsDeleted,
+                    DueEmailSent = e.DueEmailSent,
+                    AccentColor = e.AccentColor,
+                    CreatedAt = e.CreatedAt,
+                    ZoneLatitude = e.ZoneLatitude,
+                    ZoneLongitude = e.ZoneLongitude,
+                    ZoneRadiusMeters = e.ZoneRadiusMeters,
+                    ZoneAddress = e.ZoneAddress,
+                    AttachmentKey = e.AttachmentKey,
+                    AttachmentName = e.AttachmentName,
+                    AttachmentType = e.AttachmentType,
+                    AttachmentUrl = e.AttachmentUrl
+                })
+                .ToListAsync();
 
             return new PagedResult<TaskReadDto>
             {
@@ -148,6 +66,108 @@ namespace ObliSem4Api.Repository
             };
         }
 
+        public async Task<PagedResult<TaskAdminReadDto>> GetAllAdminAsync(TaskFilterDto filter)
+        {
+            IQueryable<Tasks> query = _context.Tasks
+                .Include(t => t.User)
+                .AsNoTracking();
+
+            if (filter.UserId.HasValue)
+            {
+                query = query.Where(t => t.UserId == filter.UserId.Value);
+            }
+
+            query = ApplyFilters(query, filter, filter.UserId);
+
+            int total = await query.CountAsync();
+            query = query.OrderByDescending(e => e.CreatedAt).ThenBy(e => e.Id);
+            int salto = (filter.Page - 1) * filter.PageSize;
+
+            var tasks = await query
+                .Skip(salto)
+                .Take(filter.PageSize)
+                .Select(e => new TaskAdminReadDto
+                {
+                    Id = e.Id,
+                    IdProject = e.ProjectId,
+                    Title = e.Title,
+                    Description = e.Description,
+                    Priority = e.Priority,
+                    DueDate = e.DueDate,
+                    CompletedAt = e.CompletedAt,
+                    IsDeleted = e.IsDeleted,
+                    DueEmailSent = e.DueEmailSent,
+                    AccentColor = e.AccentColor,
+                    CreatedAt = e.CreatedAt,
+                    ZoneLatitude = e.ZoneLatitude,
+                    ZoneLongitude = e.ZoneLongitude,
+                    ZoneRadiusMeters = e.ZoneRadiusMeters,
+                    ZoneAddress = e.ZoneAddress,
+                    AttachmentKey = e.AttachmentKey,
+                    AttachmentName = e.AttachmentName,
+                    AttachmentType = e.AttachmentType,
+                    AttachmentUrl = e.AttachmentUrl,
+                    CreatorEmail = e.User.Email
+                })
+                .ToListAsync();
+
+            return new PagedResult<TaskAdminReadDto>
+            {
+                Items = tasks,
+                Total = total,
+                Page = filter.Page,
+                PageSize = filter.PageSize
+            };
+        }
+
+        // Metodo reutilizable para aplicar filtros, usado en el get comun y en el de admin
+        private static IQueryable<Tasks> ApplyFilters(IQueryable<Tasks> query, TaskFilterDto filter, int? userId)
+        {
+            if (filter.Page < 1) filter.Page = 1;
+            if (filter.PageSize < 1) filter.PageSize = 10;
+            if (filter.PageSize > 100) filter.PageSize = 100;
+            if (filter.IsDeleted)
+            {
+                query = query.IgnoreQueryFilters().Where(e => e.IsDeleted);
+                if (userId.HasValue) query = query.Where(e => e.UserId == userId.Value);
+            }
+            if (filter.ProjectId.HasValue)
+                query = query.Where(e => e.ProjectId == filter.ProjectId.Value);
+            if (!string.IsNullOrWhiteSpace(filter.Title))
+                query = query.Where(e => e.Title.Contains(filter.Title));
+            if (!string.IsNullOrWhiteSpace(filter.Description))
+                query = query.Where(e => e.Description.Contains(filter.Description));
+            if (!string.IsNullOrWhiteSpace(filter.Priority))
+                query = query.Where(e => e.Priority == filter.Priority);
+            if (!string.IsNullOrWhiteSpace(filter.AccentColor))
+                query = query.Where(e => e.AccentColor == filter.AccentColor);
+            if (filter.DueDate.HasValue)
+                query = query.Where(e => e.DueDate.HasValue && e.DueDate.Value.Date == filter.DueDate.Value.Date);
+            if (filter.CompletedAt.HasValue)
+                query = query.Where(e => e.CompletedAt.HasValue && e.CompletedAt.Value.Date == filter.CompletedAt.Value.Date);
+            if (filter.CreatedAt.HasValue)
+                query = query.Where(e => e.CreatedAt.Date == filter.CreatedAt.Value.Date);
+            if (filter.HasSubtasks)
+                query = query.Where(e => e.Subtasks!.Any());
+            if (filter.HasLocation)
+                query = query.Where(e => e.ZoneLatitude != null && e.ZoneLongitude != null);
+            if (filter.HasAttachment)
+                query = query.Where(e => e.AttachmentKey != null);
+            return query;
+        }
+
+        public async Task<Tasks?> GetByIdAsync(int id)
+        {
+            return await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id);
+        }
+
+        public async Task<Tasks?> GetByIdIncludingDeletedAsync(int id)
+        {
+            return await _context.Tasks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(t => t.Id == id);
+        }
+
         // Crea una nueva tarea para el usuario actualmente en sesion.
         public async Task CreateAsync(Tasks tarea)
         {
@@ -155,6 +175,73 @@ namespace ObliSem4Api.Repository
             await _context.SaveChangesAsync();
         }
 
+        public async Task<bool> CompleteAsync(int id, int userId)
+        {
+            var tarea = await _context.Tasks
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+
+            if (tarea == null) return false;
+            if (tarea.CompletedAt != null) return true;
+
+            tarea.CompletedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> SetAttachmentAsync(int id, int userId, string key, string name, string type, string url)
+        {
+            var tarea = await _context.Tasks
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+
+            if (tarea == null) return false;
+
+            tarea.AttachmentKey = key;
+            tarea.AttachmentName = name;
+            tarea.AttachmentType = type;
+            tarea.AttachmentUrl = url;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> SoftDeleteAsync(int id, int userId)
+        {
+            var tarea = await _context.Tasks
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+
+            if (tarea == null) return false;
+
+            tarea.IsDeleted = true;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> RestoreAsync(int id, int userId)
+        {
+            var tarea = await _context.Tasks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId && t.IsDeleted);
+
+            if (tarea == null) return false;
+
+            tarea.IsDeleted = false;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> HardDeleteAsync(int id)
+        {
+            var tarea = await _context.Tasks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (tarea == null) return false;
+
+            _context.Tasks.Remove(tarea);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+ 
         // Obtiene todas las tareas con prioridad alta que estan por vencer que no enviaron el correo
         public async Task<List<Tasks>> GetHighPriorityDueSoonAsync(DateTime nowUtc, DateTime limitUtc)
         {

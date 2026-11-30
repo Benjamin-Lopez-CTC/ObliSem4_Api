@@ -1,14 +1,18 @@
-﻿using ObliSem4Api.DTO.Filters;
+﻿using Microsoft.AspNetCore.Http;
+using ObliSem4Api.DTO.Filters;
 using ObliSem4Api.DTO.Tasks;
-
 namespace ObliSem4Api.Interfaces
 {
     public interface ITasksService
     {
-        //Get all con filtros opcionales
         Task<PagedResult<TaskReadDto>> GetFilteredAsync(int userId, TaskFilterDto filter);
-
-        //Crea una nueva tarea para el usuario actualmente en sesion.
-        Task<TaskReadDto> CreateAsync(int userId, TaskCreateDto taskCreateDto);
+        Task<PagedResult<TaskAdminReadDto>> GetAllAdminAsync(TaskFilterDto filter);
+        Task<TaskReadDto> GetByIdAsync(int id, int userId);
+        Task<TaskReadDto> CreateAsync(int userId, TaskCreateDto dto);
+        Task CompleteAsync(int id, int userId, TaskZoneCompleteDto? dto);
+        Task<TaskReadDto> UploadAttachmentAsync(int id, int userId, IFormFile file);
+        Task SoftDeleteAsync(int id, int userId);
+        Task RestoreAsync(int id, int userId);
+        Task HardDeleteAsync(int id);
     }
 }

@@ -1,4 +1,5 @@
-﻿using ObliSem4Api.DTO.Filters;
+﻿using Microsoft.AspNetCore.Http;
+using ObliSem4Api.DTO.Filters;
 using ObliSem4Api.DTO.Tasks;
 using ObliSem4Api.Interfaces;
 using ObliSem4Api.Models;
@@ -8,10 +9,16 @@ namespace ObliSem4Api.Service
     public class TasksService : ITasksService
     {
         private readonly ITasksRepository _repository;
+        private readonly IProjectsRepository _projectsRepository;
+        private readonly ICloudinaryService _cloudinary;
 
-        public TasksService(ITasksRepository repository)
+        private const long MaxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
+
+        public TasksService(ITasksRepository repository, IProjectsRepository projectsRepository, ICloudinaryService cloudinary)
         {
             _repository = repository;
+            _projectsRepository = projectsRepository;
+            _cloudinary = cloudinary;
         }
 
         // Convierte el objeto tarea al dto de lectura para omitir informacion innecesaria.
@@ -19,7 +26,6 @@ namespace ObliSem4Api.Service
         {
             return new TaskReadDto
             {
-                // Detalles
                 Id = task.Id,
                 Title = task.Title,
                 Description = task.Description,
@@ -30,17 +36,11 @@ namespace ObliSem4Api.Service
                 DueEmailSent = task.DueEmailSent,
                 AccentColor = task.AccentColor,
                 CreatedAt = task.CreatedAt,
-
-                // Proyecto
                 IdProject = task.ProjectId,
-
-                // Ubicación
                 ZoneLatitude = task.ZoneLatitude,
                 ZoneLongitude = task.ZoneLongitude,
                 ZoneRadiusMeters = task.ZoneRadiusMeters,
                 ZoneAddress = task.ZoneAddress,
-
-                // Archivo
                 AttachmentKey = task.AttachmentKey,
                 AttachmentName = task.AttachmentName,
                 AttachmentType = task.AttachmentType,
@@ -49,40 +49,216 @@ namespace ObliSem4Api.Service
         }
 
         // Convierte el dto de creacion de tarea al modelo de tarea.
-        private static Tasks ToModel(TaskCreateDto taskCreateDto, int userId)
+        private static Tasks ToModel(TaskCreateDto dto, int userId)
         {
-            return new Tasks
+            var task = new Tasks
             {
                 UserId = userId,
-                Title = taskCreateDto.Title,
-                Description = taskCreateDto.Description,
-                Priority = taskCreateDto.Priority,
-                DueDate = taskCreateDto.DueDate,
+                Title = dto.Title,
+                Description = dto.Description ?? string.Empty,
+                Priority = dto.Priority,
+                DueDate = dto.DueDate,
                 CompletedAt = null,
                 IsDeleted = false,
                 DueEmailSent = false,
-                AccentColor = taskCreateDto.AccentColor,
+                AccentColor = dto.ProjectId.HasValue ? null : dto.AccentColor,
                 CreatedAt = DateTime.UtcNow,
-                ProjectId = taskCreateDto.ProjectId,
-                ZoneLatitude = taskCreateDto.ZoneLatitude,
-                ZoneLongitude = taskCreateDto.ZoneLongitude,
-                ZoneRadiusMeters = taskCreateDto.ZoneRadiusMeters,
-                ZoneAddress = taskCreateDto.ZoneAddress,
-                AttachmentKey = taskCreateDto.AttachmentKey,
-                AttachmentName = taskCreateDto.AttachmentName,
-                AttachmentType = taskCreateDto.AttachmentType,
-                AttachmentUrl = taskCreateDto.AttachmentUrl
+                ProjectId = dto.ProjectId,
+                ZoneLatitude = dto.ZoneLatitude,
+                ZoneLongitude = dto.ZoneLongitude,
+                ZoneRadiusMeters = dto.ZoneRadiusMeters,
+                ZoneAddress = dto.ZoneAddress?.Trim()
             };
+
+            if (dto.Subtasks != null && dto.Subtasks.Count > 0)
+            {
+                task.Subtasks = dto.Subtasks
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Select(s => new Subtasks
+                    {
+                        Description = s.Trim(),
+                        IsCompleted = false
+                    })
+                    .ToList();
+            }
+
+            return task;
         }
 
         // Obtiene todas las tareas del usuario actualmente en sesion, con filtros opcionales.
         public async Task<PagedResult<TaskReadDto>> GetFilteredAsync(int userId, TaskFilterDto filter)
         {
+            NormalizeAndValidateFilter(filter);
+            return await _repository.GetFilteredAsync(userId, filter);
+        }
+
+        // Obtiene todas las tareas de todos los usuarios, solo para admin, filtros opcionales
+        public async Task<PagedResult<TaskAdminReadDto>> GetAllAdminAsync(TaskFilterDto filter)
+        {
+            NormalizeAndValidateFilter(filter);
+            return await _repository.GetAllAdminAsync(filter);
+        }
+
+        public async Task<TaskReadDto> GetByIdAsync(int id, int userId)
+        {
+            ValidarId(id);
+
+            var task = await _repository.GetByIdAsync(id);
+            if (task == null || task.UserId != userId)
+            {
+                throw new KeyNotFoundException($"No se encontro la tarea con ID {id}.");
+            }
+
+            return ToReadDto(task);
+        }
+
+        // Crea una nueva tarea para el usuario actualmente en sesion.
+        public async Task<TaskReadDto> CreateAsync(int userId, TaskCreateDto dto)
+        {
+            dto.Title = dto.Title.Trim();
+            dto.Description = dto.Description?.Trim();
+            dto.Priority = dto.Priority.Trim().ToLower();
+            dto.AccentColor = dto.AccentColor?.Trim().ToLower();
+
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
+                throw new ArgumentException("El titulo es obligatorio.");
+            }
+
+            if (dto.DueDate.HasValue && dto.DueDate.Value.Date < DateTime.UtcNow.Date.AddDays(-1))
+            {
+                throw new ArgumentException("La fecha de vencimiento no puede estar en el pasado.");
+            }
+
+            ValidarDatos(dto.Title, dto.Description, dto.Priority, dto.DueDate, null, dto.AccentColor, null);
+            ValidarZona(dto.ZoneLatitude, dto.ZoneLongitude, dto.ZoneRadiusMeters);
+
+            if (dto.ProjectId.HasValue)
+            {
+                var project = await _projectsRepository.GetByIdAsync(dto.ProjectId.Value);
+                if (project == null || project.UserId != userId)
+                {
+                    throw new KeyNotFoundException($"No se encontro el proyecto con ID {dto.ProjectId.Value}.");
+                }
+            }
+
+            var tarea = ToModel(dto, userId);
+            await _repository.CreateAsync(tarea);
+            return ToReadDto(tarea);
+        }
+
+        public async Task CompleteAsync(int id, int userId, TaskZoneCompleteDto? dto)
+        {
+            ValidarId(id);
+
+            var task = await _repository.GetByIdAsync(id);
+            if (task == null || task.UserId != userId)
+            {
+                throw new KeyNotFoundException($"No se encontro la tarea con ID {id}.");
+            }
+
+            if (task.CompletedAt != null) return;
+
+            // Si la tarea tiene zona geografica, validar que el usuario este en el rango
+            if (task.ZoneLatitude.HasValue && task.ZoneLongitude.HasValue && task.ZoneRadiusMeters.HasValue)
+            {
+                if (dto == null || !dto.ZoneLatitude.HasValue || !dto.ZoneLongitude.HasValue)
+                {
+                    throw new ArgumentException("Esta tarea requiere enviar tu ubicacion actual para completarla.");
+                }
+
+                var distancia = CalculateDistanceMeters(
+                    dto.ZoneLatitude.Value,
+                    dto.ZoneLongitude.Value,
+                    task.ZoneLatitude.Value,
+                    task.ZoneLongitude.Value
+                );
+
+                if (distancia > task.ZoneRadiusMeters.Value)
+                {
+                    throw new InvalidOperationException(
+                        $"Debes estar dentro de la zona ({task.ZoneRadiusMeters.Value} m) para completar esta tarea.");
+                }
+            }
+
+            await _repository.CompleteAsync(id, userId);
+        }
+
+        public async Task<TaskReadDto> UploadAttachmentAsync(int id, int userId, IFormFile file)
+        {
+            ValidarId(id);
+
+            if (file == null || file.Length == 0)
+                throw new ArgumentException("Debe enviar un archivo valido.");
+
+            if (file.Length > MaxFileSizeBytes)
+                throw new ArgumentException("El archivo no puede superar los 10 MB.");
+
+            var task = await _repository.GetByIdAsync(id);
+            if (task == null || task.UserId != userId)
+            {
+                throw new KeyNotFoundException($"No se encontro la tarea con ID {id}.");
+            }
+
+            if (!string.IsNullOrEmpty(task.AttachmentKey))
+            {
+                throw new InvalidOperationException("Esta tarea ya tiene un archivo adjunto y no se puede modificar.");
+            }
+
+            var (publicId, url) = await _cloudinary.UploadFileAsync(file);
+
+            await _repository.SetAttachmentAsync(
+                id,
+                userId,
+                publicId,
+                file.FileName,
+                file.ContentType,
+                url);
+
+            task.AttachmentKey = publicId;
+            task.AttachmentName = file.FileName;
+            task.AttachmentType = file.ContentType;
+            task.AttachmentUrl = url;
+
+            return ToReadDto(task);
+        }
+
+        public async Task SoftDeleteAsync(int id, int userId)
+        {
+            ValidarId(id);
+            var ok = await _repository.SoftDeleteAsync(id, userId);
+            if (!ok) throw new KeyNotFoundException($"No se encontró la tarea con ID {id}.");
+        }
+        public async Task RestoreAsync(int id, int userId)
+        {
+            ValidarId(id);
+            var ok = await _repository.RestoreAsync(id, userId);
+            if (!ok) throw new KeyNotFoundException($"No se encontró la tarea con ID {id}.");
+        }
+
+        public async Task HardDeleteAsync(int id)
+        {
+            ValidarId(id);
+
+            var task = await _repository.GetByIdIncludingDeletedAsync(id);
+            if (task == null)
+                throw new KeyNotFoundException($"No se encontro la tarea con ID {id}.");
+
+            var attachmentKey = task.AttachmentKey;
+            await _repository.HardDeleteAsync(id);
+
+            if (!string.IsNullOrEmpty(attachmentKey))
+            {
+                await _cloudinary.DeleteFileAsync(attachmentKey);
+            }
+        }
+
+        private static void NormalizeAndValidateFilter(TaskFilterDto filter)
+        {
             filter.Title = filter.Title?.Trim();
             filter.Description = filter.Description?.Trim();
             filter.Priority = filter.Priority?.Trim().ToLower();
             filter.AccentColor = filter.AccentColor?.Trim().ToLower();
-
             ValidarDatos(
                 filter.Title,
                 filter.Description,
@@ -90,94 +266,74 @@ namespace ObliSem4Api.Service
                 filter.DueDate,
                 filter.CompletedAt,
                 filter.AccentColor,
-                filter.CreatedAt
-            );
-
-            return await _repository.GetFilteredAsync(userId, filter);
+                filter.CreatedAt);
         }
 
-        // Crea una nueva tarea para el usuario actualmente en sesion.
-        public async Task<TaskReadDto> CreateAsync(int userId, TaskCreateDto taskCreateDto)
+        private static void ValidarId(int id)
         {
-            taskCreateDto.Title = taskCreateDto.Title?.Trim();
-            taskCreateDto.Description = taskCreateDto.Description?.Trim();
+            if (id <= 0)
+                throw new ArgumentException("El ID de la tarea es obligatorio.");
+        }
 
-            if (string.IsNullOrWhiteSpace(taskCreateDto.Title))
-            {
-                throw new ArgumentException("El titulo es obligatorio.");
-            }
+        private static void ValidarZona(double? lat, double? lng, int? radius)
+        {
+            bool anySet = lat.HasValue || lng.HasValue || radius.HasValue;
+            if (!anySet) return;
 
-            if (taskCreateDto.DueDate.HasValue && taskCreateDto.DueDate.Value.Date < DateTime.UtcNow.Date.AddDays(-1))
-            {
-                throw new ArgumentException("La fecha de vencimiento no puede estar en el pasado.");
-            }
+            if (!lat.HasValue || !lng.HasValue || !radius.HasValue)
+                throw new ArgumentException("Si se define una zona, latitud, longitud y radio son obligatorios.");
 
-            ValidarDatos(
-                taskCreateDto.Title,
-                taskCreateDto.Description,
-                taskCreateDto.Priority,
-                taskCreateDto.DueDate,
-                null, //CompletedAt
-                taskCreateDto.AccentColor,
-                null //CreatedAt
-            );
+            if (lat < -90 || lat > 90)
+                throw new ArgumentException("La latitud debe estar entre -90 y 90.");
 
-            //Creacion de la tarea            
-            var tarea = ToModel(taskCreateDto, userId);
-            await _repository.CreateAsync(tarea);
-            return ToReadDto(tarea);
+            if (lng < -180 || lng > 180)
+                throw new ArgumentException("La longitud debe estar entre -180 y 180.");
+
+            if (radius <= 0)
+                throw new ArgumentException("El radio de la zone debe ser mayor a 0 metros.");
+        }
+
+        // Formula de Haversine: distancia en metros entre dos coordenadas GPS
+        private static double CalculateDistanceMeters(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371000; // Radio de la tierra en metros
+            var dLat = (lat2 - lat1) * Math.PI / 180.0;
+            var dLon = (lon2 - lon1) * Math.PI / 180.0;
+
+            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                + Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180)
+                * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return R * c;
         }
 
         //Metodo para validaciones.
         private static void ValidarDatos(
-            string? Title,
-            string? Description,
-            string? Priority,
-            DateTime? DueDate,
-            DateTime? CompletedAt,
-            string? AccentColor,
-            DateTime? CreatedAt
-            )
+            string? title,
+            string? description,
+            string? priority,
+            DateTime? dueDate,
+            DateTime? completedAt,
+            string? accentColor,
+            DateTime? createdAt)
         {
-            //Longitud de textos
-            if (Title?.Length > 100)
-            {
-                throw new ArgumentException("El titulo no puede superar los 100 caracteres.");
-            }
-            if (Description?.Length > 1000)
-            {
-                throw new ArgumentException("La descripción no puede superar los 1000 caracteres.");
-            }
-
-            //Prioridad valida
+            if (title?.Length > 100)
+                throw new ArgumentException("El título no puede superar los 100 caracteres.");
+            if (description?.Length > 500)
+                throw new ArgumentException("La descripción no puede superar los 500 caracteres.");
             var prioridades = new[] { "low", "high" };
-            if (!string.IsNullOrEmpty(Priority) && !prioridades.Contains(Priority.ToLower()))
-            {
+            if (!string.IsNullOrEmpty(priority) && !prioridades.Contains(priority.ToLower()))
                 throw new ArgumentException("La prioridad no es válida.");
-            }
-
-            //Color de acento valido
             var coloresValidos = new[] { "red", "blue", "green", "yellow", "purple", "orange" };
-            if (AccentColor != null && !coloresValidos.Contains(AccentColor.ToLower()))
-            {
+            if (!string.IsNullOrEmpty(accentColor) && !coloresValidos.Contains(accentColor.ToLower()))
                 throw new ArgumentException("El color de acento no es válido.");
-            }
-
-            //Fechas coherentes
-            if (DueDate.HasValue && CreatedAt.HasValue && DueDate < CreatedAt)
-            {
+            if (dueDate.HasValue && createdAt.HasValue && dueDate < createdAt)
                 throw new ArgumentException("La fecha de vencimiento no puede ser anterior a la fecha de creación.");
-            }
-
-            if (CompletedAt.HasValue && CreatedAt.HasValue && CompletedAt < CreatedAt)
-            {
+            if (completedAt.HasValue && createdAt.HasValue && completedAt < createdAt)
                 throw new ArgumentException("La fecha de finalización no puede ser anterior a la fecha de creación.");
-            }
-
-            if (CreatedAt.HasValue && CreatedAt > DateTime.UtcNow)
-            {
+            if (createdAt.HasValue && createdAt > DateTime.UtcNow)
                 throw new ArgumentException("La fecha de creación no puede ser posterior a la fecha actual.");
-            }
         }
 
     }

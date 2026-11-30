@@ -60,15 +60,18 @@ namespace ObliSem4Api.Service
                         await tasksRepo.MarkDueEmailSentAsync(task.Id);
 
                         _logger.LogInformation("Recordatorio enviado a {Email} por la tarea {TaskId}.", task.User.Email, task.Id);
-                    } catch (Exception ex)
+                    }
+                    catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error enviando recordatorio para la tarea {TaskId}.", task.Id);
                     }
                 }
-            } catch (OperationCanceledException)
+            }
+            catch (OperationCanceledException)
             {
                 // Dejar vacio
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error general al verificar tareas por vencer.");
             }
