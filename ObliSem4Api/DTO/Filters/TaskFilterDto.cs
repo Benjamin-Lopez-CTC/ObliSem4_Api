@@ -15,6 +15,7 @@ public class TaskFilterDto
     public bool IsDeleted { get; set; } = false;
     public string? AccentColor { get; set; }
     public DateTime? CreatedAt { get; set; }
+    public string? Search { get; set; }
 
     // Ubicacion (opcional)
     public bool HasLocation { get; set; } = false;

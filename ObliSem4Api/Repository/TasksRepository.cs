@@ -153,6 +153,8 @@ namespace ObliSem4Api.Repository
                 query = query.Where(e => e.Title.Contains(filter.Title));
             if (!string.IsNullOrWhiteSpace(filter.Description))
                 query = query.Where(e => e.Description.Contains(filter.Description));
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+                query = query.Where(e => e.Title.Contains(filter.Search) || e.Description.Contains(filter.Search));
             if (!string.IsNullOrWhiteSpace(filter.Priority))
                 query = query.Where(e => e.Priority == filter.Priority);
             if (!string.IsNullOrWhiteSpace(filter.AccentColor))
