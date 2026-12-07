@@ -27,7 +27,7 @@ namespace ObliSem4Api.Repository
 
             //Cantidad de registros, paginacion y query final
             int total = await query.CountAsync();
-            query = query.OrderBy(e => e.Title).ThenBy(e => e.Id);
+            
             int salto = (filter.Page - 1) * filter.PageSize;
 
             var tasks = await query
@@ -88,7 +88,7 @@ namespace ObliSem4Api.Repository
             query = ApplyFilters(query, filter, filter.UserId);
 
             int total = await query.CountAsync();
-            query = query.OrderByDescending(e => e.CreatedAt).ThenBy(e => e.Id);
+            
             int salto = (filter.Page - 1) * filter.PageSize;
 
             var tasks = await query
@@ -174,17 +174,17 @@ namespace ObliSem4Api.Repository
 
             query = (filter.SortBy?.ToLower(), filter.SortDesc) switch
             {
-                ("name", true) => query.OrderByDescending(t => t.Title),
-                ("name", false) => query.OrderBy(t => t.Title),
-                ("priority", true) => query.OrderByDescending(t => t.Priority),
-                ("priority", false) => query.OrderBy(t => t.Priority),
-                ("enddate", true) => query.OrderByDescending(t => t.DueDate),
-                ("enddate", false) => query.OrderBy(t => t.DueDate),
-                ("createdat", true) => query.OrderByDescending(t => t.CreatedAt),
-                ("createdat", false) => query.OrderBy(t => t.CreatedAt),
-                ("completedat", true) => query.OrderByDescending(t => t.CompletedAt),
-                ("completedat", false) => query.OrderBy(t => t.CompletedAt),
-                _ => query.OrderByDescending(t => t.CreatedAt)
+                ("name" or "title", true) => query.OrderByDescending(t => t.Title).ThenBy(t => t.Id),
+                ("name" or "title", false) => query.OrderBy(t => t.Title).ThenBy(t => t.Id),
+                ("priority", true) => query.OrderByDescending(t => t.Priority == "high" ? 1 : 0).ThenBy(t => t.Id),
+                ("priority", false) => query.OrderBy(t => t.Priority == "high" ? 1 : 0).ThenBy(t => t.Id),
+                ("enddate" or "duedate", true) => query.OrderByDescending(t => t.DueDate).ThenBy(t => t.Id),
+                ("enddate" or "duedate", false) => query.OrderBy(t => t.DueDate).ThenBy(t => t.Id),
+                ("createdat", true) => query.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.Id),
+                ("createdat", false) => query.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id),
+                ("completedat", true) => query.OrderByDescending(t => t.CompletedAt).ThenBy(t => t.Id),
+                ("completedat", false) => query.OrderBy(t => t.CompletedAt).ThenBy(t => t.Id),
+                _ => query.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.Id)
             };
 
             return query;
