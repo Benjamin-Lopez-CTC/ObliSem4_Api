@@ -26,6 +26,10 @@ public class TaskFilterDto
     // Subtareas (opcional)
     public bool HasSubtasks { get; set; } = false;
 
+    // Filtrado y ordenamiento
+    public string? SortBy { get; set; }
+    public bool SortDesc { get; set; } = false;
+
     // Paginacion
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 10;

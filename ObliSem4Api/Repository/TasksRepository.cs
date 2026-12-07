@@ -171,6 +171,22 @@ namespace ObliSem4Api.Repository
                 query = query.Where(e => e.ZoneLatitude != null && e.ZoneLongitude != null);
             if (filter.HasAttachment)
                 query = query.Where(e => e.AttachmentKey != null);
+
+            query = (filter.SortBy?.ToLower(), filter.SortDesc) switch
+            {
+                ("name", true) => query.OrderByDescending(t => t.Title),
+                ("name", false) => query.OrderBy(t => t.Title),
+                ("priority", true) => query.OrderByDescending(t => t.Priority),
+                ("priority", false) => query.OrderBy(t => t.Priority),
+                ("enddate", true) => query.OrderByDescending(t => t.DueDate),
+                ("enddate", false) => query.OrderBy(t => t.DueDate),
+                ("createdat", true) => query.OrderByDescending(t => t.CreatedAt),
+                ("createdat", false) => query.OrderBy(t => t.CreatedAt),
+                ("completedat", true) => query.OrderByDescending(t => t.CompletedAt),
+                ("completedat", false) => query.OrderBy(t => t.CompletedAt),
+                _ => query.OrderByDescending(t => t.CreatedAt)
+            };
+
             return query;
         }
 
