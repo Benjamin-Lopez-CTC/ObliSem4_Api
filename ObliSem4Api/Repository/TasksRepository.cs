@@ -226,9 +226,15 @@ namespace ObliSem4Api.Repository
                 .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
 
             if (tarea == null) return false;
-            if (tarea.CompletedAt != null) return true;
 
-            tarea.CompletedAt = DateTime.UtcNow;
+            if (tarea.CompletedAt != null)
+            {
+                tarea.CompletedAt = null;
+            }
+            else
+            {
+                tarea.CompletedAt = DateTime.UtcNow;
+            }
             await _context.SaveChangesAsync();
             return true;
         }

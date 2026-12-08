@@ -164,30 +164,32 @@ namespace ObliSem4Api.Service
                 throw new KeyNotFoundException($"No se encontro la tarea con ID {id}.");
             }
 
-            if (task.CompletedAt != null) return;
+            //if (task.CompletedAt != null) return;
 
-            // Si la tarea tiene zona geografica, validar que el usuario este en el rango
-            if (task.ZoneLatitude.HasValue && task.ZoneLongitude.HasValue && task.ZoneRadiusMeters.HasValue)
+            if (task.CompletedAt == null)
             {
-                if (dto == null || !dto.ZoneLatitude.HasValue || !dto.ZoneLongitude.HasValue)
+                // Si la tarea tiene zona geografica, validar que el usuario este en el rango
+                if (task.ZoneLatitude.HasValue && task.ZoneLongitude.HasValue && task.ZoneRadiusMeters.HasValue)
                 {
-                    throw new ArgumentException("Esta tarea requiere enviar tu ubicacion actual para completarla.");
-                }
+                    if (dto == null || !dto.ZoneLatitude.HasValue || !dto.ZoneLongitude.HasValue)
+                    {
+                        throw new ArgumentException("Esta tarea requiere enviar tu ubicacion actual para completarla.");
+                    }
 
-                var distancia = CalculateDistanceMeters(
-                    dto.ZoneLatitude.Value,
-                    dto.ZoneLongitude.Value,
-                    task.ZoneLatitude.Value,
-                    task.ZoneLongitude.Value
-                );
+                    var distancia = CalculateDistanceMeters(
+                        dto.ZoneLatitude.Value,
+                        dto.ZoneLongitude.Value,
+                        task.ZoneLatitude.Value,
+                        task.ZoneLongitude.Value
+                    );
 
-                if (distancia > task.ZoneRadiusMeters.Value)
-                {
-                    throw new InvalidOperationException(
-                        $"Debes estar dentro de la zona ({task.ZoneRadiusMeters.Value} m) para completar esta tarea.");
+                    if (distancia > task.ZoneRadiusMeters.Value)
+                    {
+                        throw new InvalidOperationException(
+                            $"Debes estar dentro de la zona ({task.ZoneRadiusMeters.Value} m) para completar esta tarea.");
+                    }
                 }
             }
-
             await _repository.CompleteAsync(id, userId);
         }
 
