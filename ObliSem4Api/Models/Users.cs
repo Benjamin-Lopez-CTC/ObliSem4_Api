@@ -1,4 +1,4 @@
-﻿namespace ObliSem4Api.Models
+namespace ObliSem4Api.Models
 {
     public class Users
     {
@@ -7,6 +7,7 @@
         public string PasswordHash { get; set; }
         public string Role { get; set; }
         public string? Theme { get; set; }
+        public bool IsBlocked { get; set; } = false;
         public DateTime CreatedAt { get; set; }
 
         public ICollection<Projects> Projects { get; set; } = new List<Projects>();

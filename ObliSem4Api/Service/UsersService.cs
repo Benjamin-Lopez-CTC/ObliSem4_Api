@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
@@ -31,6 +31,7 @@ namespace ObliSem4Api.Service
                 Email = user.Email,
                 Role = user.Role,
                 Theme = user.Theme,
+                IsBlocked = user.IsBlocked,
                 CreatedAt = user.CreatedAt
             };
         }
@@ -58,6 +59,7 @@ namespace ObliSem4Api.Service
             {
                 Email = emailNormalizado,
                 Role = "User",
+                IsBlocked = false,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -92,6 +94,12 @@ namespace ObliSem4Api.Service
             {
                 throw new UnauthorizedAccessException(
                     "Credenciales invalidas");
+            }
+
+            if (user.IsBlocked)
+            {
+                throw new InvalidOperationException(
+                    "Tu cuenta ha sido bloqueada por un administrador.");
             }
 
             var (token, expiresAt) = GenerarToken(user);
@@ -131,6 +139,24 @@ namespace ObliSem4Api.Service
                 throw new KeyNotFoundException(
                     $"No se encontro el usuario con el ID {id}."
                 );
+            }
+        }
+
+        // Bloquea o desbloquea un usuario impidiendo que un administrador bloquee su propia cuenta
+        public async Task UpdateBlockedAsync(int targetUserId, int currentAdminId, UserBlockDto dto)
+        {
+            ValidarId(targetUserId);
+
+            if (targetUserId == currentAdminId)
+            {
+                throw new ArgumentException("No puedes bloquear tu propia cuenta.");
+            }
+
+            var actualizado = await _repository.UpdateBlockedAsync(targetUserId, dto.IsBlocked);
+            if (!actualizado)
+            {
+                throw new KeyNotFoundException(
+                    $"No se encontro el usuario con el ID {targetUserId}.");
             }
         }
 

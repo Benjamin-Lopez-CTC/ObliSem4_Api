@@ -8,5 +8,6 @@ public class UserReadDto
     public string Email { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
     public string? Theme { get; set; }
+    public bool IsBlocked { get; set; }
     public DateTime CreatedAt { get; set; }
 }

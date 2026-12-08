@@ -53,6 +53,11 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
+        // Configuracion de valor por defecto para bloqueo de usuarios
+        modelBuilder.Entity<Users>()
+            .Property(u => u.IsBlocked)
+            .HasDefaultValue(false);
+
         // Filtros globales para soft delete
         modelBuilder.Entity<Tasks>().HasQueryFilter(t => !t.IsDeleted);
         modelBuilder.Entity<Projects>().HasQueryFilter(p => !p.IsDeleted);
@@ -71,6 +76,7 @@ public class AppDbContext : DbContext
                 PasswordHash = "HASH_PRUEBA_123",
                 Role = "User",
                 Theme = "light",
+                IsBlocked = false,
                 CreatedAt = new DateTime(2026, 1, 10)
             },
             new Users
@@ -80,6 +86,7 @@ public class AppDbContext : DbContext
                 PasswordHash = "HASH_PRUEBA_456",
                 Role = "User",
                 Theme = "dark",
+                IsBlocked = false,
                 CreatedAt = new DateTime(2026, 2, 15)
             },
             new Users
@@ -89,6 +96,7 @@ public class AppDbContext : DbContext
                 PasswordHash = "HASH_PRUEBA_789",
                 Role = "Admin",
                 Theme = "light",
+                IsBlocked = false,
                 CreatedAt = new DateTime(2026, 3, 1)
             }
         );

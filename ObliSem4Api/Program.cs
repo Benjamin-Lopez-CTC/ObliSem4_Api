@@ -8,6 +8,7 @@ using ObliSem4Api.Repository;
 using ObliSem4Api.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
 
 // Cargamos variables de entorno
@@ -54,6 +55,32 @@ builder.Services
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtKey))
+        };
+
+        // Invalida sesiones activas de inmediato si un administrador bloquea al usuario
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var idClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!int.TryParse(idClaim, out var userId))
+                {
+                    context.Fail("Token invalido.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var isBlocked = await db.Users
+                    .AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => (bool?)u.IsBlocked)
+                    .FirstOrDefaultAsync();
+
+                if (isBlocked == null || isBlocked == true)
+                {
+                    context.Fail("Tu cuenta ha sido bloqueada por un administrador.");
+                }
+            }
         };
     });
 

@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ObliSem4Api.DTO.Users;
@@ -77,6 +77,9 @@ namespace ObliSem4Api.Controllers
             } catch (UnauthorizedAccessException ex)
             {
                 return Unauthorized(ex.Message);
+            } catch (InvalidOperationException ex)
+            {
+                return StatusCode(403, ex.Message);
             } catch (Exception)
             {
                 return StatusCode(500, "Error interno del servidor");
@@ -114,6 +117,31 @@ namespace ObliSem4Api.Controllers
             {
                 var userId = GetCurrentUserId();
                 await _service.UpdateThemeAsync(userId, dto);
+                return NoContent();
+            } catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
+            } catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            } catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            } catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        // Bloquea o desbloquea el acceso de un usuario (solo administradores)
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{id:int}/block")]
+        public async Task<IActionResult> UpdateBlocked(int id, [FromBody] UserBlockDto dto)
+        {
+            try
+            {
+                var currentAdminId = GetCurrentUserId();
+                await _service.UpdateBlockedAsync(id, currentAdminId, dto);
                 return NoContent();
             } catch (UnauthorizedAccessException ex)
             {

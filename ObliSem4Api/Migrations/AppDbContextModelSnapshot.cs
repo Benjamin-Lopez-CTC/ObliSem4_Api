@@ -227,7 +227,6 @@ namespace ObliSem4Api.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<DateTime?>("DueDate")
@@ -411,6 +410,11 @@ namespace ObliSem4Api.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<bool>("IsBlocked")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -435,6 +439,7 @@ namespace ObliSem4Api.Migrations
                             Id = 1,
                             CreatedAt = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "juan@gmail.com",
+                            IsBlocked = false,
                             PasswordHash = "HASH_PRUEBA_123",
                             Role = "User",
                             Theme = "light"
@@ -444,6 +449,7 @@ namespace ObliSem4Api.Migrations
                             Id = 2,
                             CreatedAt = new DateTime(2026, 2, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "maria@gmail.com",
+                            IsBlocked = false,
                             PasswordHash = "HASH_PRUEBA_456",
                             Role = "User",
                             Theme = "dark"
@@ -453,6 +459,7 @@ namespace ObliSem4Api.Migrations
                             Id = 3,
                             CreatedAt = new DateTime(2026, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin@gmail.com",
+                            IsBlocked = false,
                             PasswordHash = "HASH_PRUEBA_789",
                             Role = "Admin",
                             Theme = "light"

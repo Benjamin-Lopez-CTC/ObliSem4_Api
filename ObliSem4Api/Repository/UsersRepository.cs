@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ObliSem4Api.Data;
 using ObliSem4Api.Interfaces;
 using ObliSem4Api.Models;
@@ -42,6 +42,19 @@ namespace ObliSem4Api.Repository
             if (user == null) return false;
 
             user.Theme = theme;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdateBlockedAsync(int id, bool isBlocked)
+        {
+            var user = await _context.Users.FindAsync(id);
+
+            if (user == null) return false;
+
+            user.IsBlocked = isBlocked;
 
             await _context.SaveChangesAsync();
 
