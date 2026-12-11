@@ -60,5 +60,15 @@ namespace ObliSem4Api.Repository
 
             return true;
         }
+
+        public async Task<bool> UpdateFcmTokenAsync(int id, string? fcmToken)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return false;
+
+            user.FcmToken = string.IsNullOrWhiteSpace(fcmToken) ? null : fcmToken.Trim();
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }

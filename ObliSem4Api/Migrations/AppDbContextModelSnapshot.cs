@@ -310,6 +310,9 @@ namespace ObliSem4Api.Migrations
                     b.Property<bool>("DueEmailSent")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("DuePushSent")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
@@ -355,6 +358,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Demostración en vivo de API, Blazor Desktop y Expo Mobile.",
                             DueDate = new DateTime(2026, 12, 16, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 1,
@@ -372,6 +376,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Comprobar recordatorios de prioridad alta antes de la presentación.",
                             DueDate = new DateTime(2026, 12, 16, 16, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 1,
@@ -386,6 +391,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Tarea con zona GPS sin texto de dirección para verificar el mapa en detalle.",
                             DueDate = new DateTime(2026, 12, 16, 20, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             Title = "Probar vista de mapa sin dirección",
@@ -401,6 +407,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Incluir arquitectura, DER y capturas de pantalla finales.",
                             DueDate = new DateTime(2026, 12, 14, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 2,
@@ -414,6 +421,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Actualizar flujo de bloqueo de usuarios y validación de JWT.",
                             DueDate = new DateTime(2026, 12, 15, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 2,
@@ -428,6 +436,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Entregar ejemplar prestado en mostrador principal.",
                             DueDate = new DateTime(2026, 12, 13, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             Title = "Devolver libro en biblioteca",
@@ -444,6 +453,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Compilar APK de vista previa y probar instalación en dispositivo físico.",
                             DueDate = new DateTime(2026, 12, 18, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 1,
@@ -457,6 +467,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Aplicar diseño de eje vertical izquierdo en la versión de escritorio.",
                             DueDate = new DateTime(2026, 12, 21, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             ProjectId = 3,
@@ -471,6 +482,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Reponer cuadernos, marcadores y adaptadores USB.",
                             DueDate = new DateTime(2026, 12, 19, 16, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             Title = "Comprar insumos de oficina",
@@ -488,6 +500,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Agregar columna IsBlocked en Users y validar en cada request JWT.",
                             DueDate = new DateTime(2026, 12, 9, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 4,
@@ -502,6 +515,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Confirmar eliminación en cascada de subtareas y SetNull en proyectos.",
                             DueDate = new DateTime(2026, 12, 10, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             ProjectId = 4,
@@ -516,6 +530,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Mostrar grilla de lunes a domingo con indicadores de color por tarea.",
                             DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             ProjectId = 1,
@@ -530,6 +545,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Métricas globales de usuarios, tareas, proyectos y leaderboard.",
                             DueDate = new DateTime(2026, 12, 16, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 1,
@@ -543,6 +559,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Reemplazado por la versión final entregada.",
                             DueDate = new DateTime(2026, 12, 12, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = true,
                             Priority = "low",
                             ProjectId = 2,
@@ -556,6 +573,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Contactar proveedores y confirmar reserva en el Centro.",
                             DueDate = new DateTime(2026, 12, 16, 19, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "high",
                             ProjectId = 5,
@@ -573,6 +591,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Enviar invitaciones finales y registrar confirmaciones.",
                             DueDate = new DateTime(2026, 12, 20, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             ProjectId = 5,
@@ -587,6 +606,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Crear piezas gráficas para redes sociales.",
                             DueDate = new DateTime(2026, 11, 28, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = true,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             ProjectId = 6,
@@ -602,6 +622,7 @@ namespace ObliSem4Api.Migrations
                             Description = "Preparar y enviar resumen de actividades del mes.",
                             DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             DueEmailSent = false,
+                            DuePushSent = false,
                             IsDeleted = false,
                             Priority = "low",
                             Title = "Enviar informe mensual",
@@ -623,6 +644,9 @@ namespace ObliSem4Api.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
+
+                    b.Property<string>("FcmToken")
+                        .HasColumnType("longtext");
 
                     b.Property<bool>("IsBlocked")
                         .ValueGeneratedOnAdd()

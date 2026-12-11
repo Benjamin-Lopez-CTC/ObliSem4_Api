@@ -197,6 +197,12 @@ namespace ObliSem4Api.Service
             var token = new JwtSecurityTokenHandler().WriteToken(jwt);
             return (token, expiresAt);
         }
+
+        public async Task UpdateFcmTokenAsync(int id, UserFcmTokenDto dto)
+        {
+            var updated = await _repository.UpdateFcmTokenAsync(id, dto.FcmToken);
+            if (!updated) throw new KeyNotFoundException("Usuario no encontrado.");
+        }
     }
 }
 

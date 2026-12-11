@@ -330,5 +330,27 @@ namespace ObliSem4Api.Repository
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public async Task<List<Tasks>> GetDueSoonForPushAsync(DateTime fromUtc, DateTime limitUtc)
+        {
+            return await _context.Tasks
+                .Include(t => t.User)
+                .Where(t => t.DueDate.HasValue
+                    && t.DueDate.Value >= fromUtc
+                    && t.DueDate.Value <= limitUtc
+                    && t.CompletedAt == null
+                    && !t.DuePushSent
+                    && !string.IsNullOrEmpty(t.User.FcmToken))
+                .ToListAsync();
+        }
+
+        public async Task MarkDuePushSentAsync(int taskId)
+        {
+            var tarea = await _context.Tasks.FindAsync(taskId);
+            if (tarea == null) return;
+
+            tarea.DuePushSent = true;
+            await _context.SaveChangesAsync();
+        }
     }
 }

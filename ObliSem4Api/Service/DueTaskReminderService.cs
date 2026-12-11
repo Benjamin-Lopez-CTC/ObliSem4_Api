@@ -1,4 +1,4 @@
-﻿using ObliSem4Api.Interfaces;
+using ObliSem4Api.Interfaces;
 
 namespace ObliSem4Api.Service
 {
@@ -7,8 +7,21 @@ namespace ObliSem4Api.Service
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<DueTaskReminderService> _logger;
 
-        // Revisa cada 15 minutos
-        private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(15);
+        // Revisa cada 1 minuto
+        private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(1);
+
+        private static readonly TimeZoneInfo UruguayTimeZone = ResolveUruguayTimeZone();
+
+        private static TimeZoneInfo ResolveUruguayTimeZone()
+        {
+            foreach (var id in new[] { "America/Montevideo", "Montevideo Standard Time" })
+            {
+                try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+                catch (TimeZoneNotFoundException) { }
+                catch (InvalidTimeZoneException) { }
+            }
+            return TimeZoneInfo.CreateCustomTimeZone("Uruguay", TimeSpan.FromHours(-3), "Uruguay (UTC-3)", "Uruguay Standard Time");
+        }
 
         public DueTaskReminderService(IServiceScopeFactory scopeFactory, ILogger<DueTaskReminderService> logger)
         {
@@ -49,10 +62,13 @@ namespace ObliSem4Api.Service
 
                     try
                     {
+                        var dueUtc = DateTime.SpecifyKind(task.DueDate!.Value, DateTimeKind.Utc);
+                        var dueLocal = TimeZoneInfo.ConvertTimeFromUtc(dueUtc, UruguayTimeZone);
+
                         var subject = $"Recordatorio: \"{task.Title}\" vence pronto";
                         var body =
                             $"Hola,\n\n" +
-                            $"La tarea que marcaste con prioridad alta \"{task.Title}\" vence el {task.DueDate:dd/MM/yyyy HH:mm} (UTC). \n\n" +
+                            $"La tarea que marcaste con prioridad alta \"{task.Title}\" vence el {dueLocal:dd/MM/yyyy HH:mm} (UTC-3).\n\n" +
                             $"Descripción: {(string.IsNullOrWhiteSpace(task.Description) ? "Sin descripción" : task.Description)}\n\n" +
                             $"No olvides completarla a tiempo.";
 
@@ -64,6 +80,28 @@ namespace ObliSem4Api.Service
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error enviando recordatorio para la tarea {TaskId}.", task.Id);
+                    }
+                }
+
+                var fcmService = scope.ServiceProvider.GetRequiredService<IFcmService>();
+                var pushTasks = await tasksRepo.GetDueSoonForPushAsync(now.AddMinutes(-5), now.AddMinutes(15));
+
+                foreach (var task in pushTasks)
+                {
+                    if (stoppingToken.IsCancellationRequested) break;
+                    if (string.IsNullOrWhiteSpace(task.User.FcmToken)) continue;
+
+                    var sent = await fcmService.SendTaskReminderAsync(
+                        task.User.FcmToken,
+                        task.Id,
+                        task.Title,
+                        task.Description,
+                        task.Priority,
+                        task.DueDate);
+
+                    if (sent)
+                    {
+                        await tasksRepo.MarkDuePushSentAsync(task.Id);
                     }
                 }
             }

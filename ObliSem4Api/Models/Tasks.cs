@@ -37,5 +37,8 @@
         public string? AttachmentName { get; set; }
         public string? AttachmentType { get; set; }
         public string? AttachmentUrl { get; set; }
+
+        // Verificacion para notificaciones push
+        public bool DuePushSent { get; set; } = false;
     }
 }

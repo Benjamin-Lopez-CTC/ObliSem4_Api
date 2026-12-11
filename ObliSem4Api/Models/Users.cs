@@ -12,5 +12,7 @@ namespace ObliSem4Api.Models
 
         public ICollection<Projects> Projects { get; set; } = new List<Projects>();
         public ICollection<Tasks> Tasks { get; set; } = new List<Tasks>();
+
+        public string? FcmToken { get; set; }
     }
 }

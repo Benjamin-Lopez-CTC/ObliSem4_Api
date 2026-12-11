@@ -20,5 +20,7 @@ namespace ObliSem4Api.Interfaces
         Task<List<Tasks>> GetHighPriorityDueSoonAsync(DateTime nowUtc, DateTime limitUtc);
         Task MarkDueEmailSentAsync(int taskId);
         Task<bool> ToggleSubtaskAsync(int taskId, int subtaskId, int userId);
+        Task<List<Tasks>> GetDueSoonForPushAsync(DateTime fromUtc, DateTime limitUtc);
+        Task MarkDuePushSentAsync(int taskId);
     }
 }

@@ -10,5 +10,6 @@ namespace ObliSem4Api.Interfaces
         Task<UserReadDto?> GetByIdAsync(int id);
         Task UpdateThemeAsync(int id, UserThemeDto dto);
         Task UpdateBlockedAsync(int targetUserId, int currentAdminId, UserBlockDto dto);
+        Task UpdateFcmTokenAsync(int id, UserFcmTokenDto dto);
     }
 }

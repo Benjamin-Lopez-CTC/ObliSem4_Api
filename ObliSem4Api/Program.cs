@@ -115,6 +115,9 @@ builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddHostedService<DueTaskReminderService>();
 
+// Notificaciones push
+builder.Services.AddSingleton<IFcmService, FcmService>();
+
 // Cloudinary
 builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 
