@@ -40,6 +40,9 @@ namespace ObliSem4Api.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("DuePushSent")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
 
@@ -71,8 +74,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 1,
                             AccentColor = "blue",
-                            CreatedAt = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Desarrollo del cliente móvil en Expo, pruebas de GPS y animaciones.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2026, 12, 30),
                             IsDeleted = false,
                             Name = "App Memorias Mobile",
@@ -84,8 +88,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 2,
                             AccentColor = "red",
-                            CreatedAt = new DateTime(2026, 11, 1, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 14, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Documentación técnica, diagramas y presentación final del obligatorio.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2026, 12, 14),
                             IsDeleted = false,
                             Name = "Entrega Facultad Semestre 4",
@@ -97,8 +102,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 3,
                             AccentColor = "orange",
-                            CreatedAt = new DateTime(2026, 12, 8, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 8, 15, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Paridad visual y nuevas vistas de historial y administración en escritorio.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2027, 1, 25),
                             IsDeleted = false,
                             Name = "Rediseño Web Blazor",
@@ -110,8 +116,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 4,
                             AccentColor = "green",
-                            CreatedAt = new DateTime(2026, 10, 15, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 10, 15, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Actualización de esquema MySQL, índices y bloqueo de usuarios.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2026, 12, 10),
                             IsDeleted = false,
                             Name = "Migración Base de Datos",
@@ -123,8 +130,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 5,
                             AccentColor = "purple",
-                            CreatedAt = new DateTime(2026, 11, 1, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 11, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Coordinación de eventos y reservas corporativas de fin de año.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2026, 12, 28),
                             IsDeleted = false,
                             Name = "Organización de eventos",
@@ -136,8 +144,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 6,
                             AccentColor = "green",
-                            CreatedAt = new DateTime(2026, 9, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 9, 1, 9, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Diseño y ejecución de campaña digital en redes sociales.",
+                            DuePushSent = false,
                             EndDate = new DateOnly(2026, 11, 30),
                             IsDeleted = false,
                             Name = "Campaña de marketing",
@@ -354,9 +363,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 12, 10, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 10, 12, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Demostración en vivo de API, Blazor Desktop y Expo Mobile.",
-                            DueDate = new DateTime(2026, 12, 16, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 16, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -372,9 +381,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2026, 12, 12, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 12, 14, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Comprobar recordatorios de prioridad alta antes de la presentación.",
-                            DueDate = new DateTime(2026, 12, 16, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 16, 16, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -387,9 +396,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 3,
                             AccentColor = "purple",
-                            CreatedAt = new DateTime(2026, 12, 13, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 13, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Tarea con zona GPS sin texto de dirección para verificar el mapa en detalle.",
-                            DueDate = new DateTime(2026, 12, 16, 20, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 16, 20, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -403,9 +412,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2026, 12, 5, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 5, 11, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Incluir arquitectura, DER y capturas de pantalla finales.",
-                            DueDate = new DateTime(2026, 12, 14, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 14, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -417,9 +426,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2026, 12, 7, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 7, 16, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Actualizar flujo de bloqueo de usuarios y validación de JWT.",
-                            DueDate = new DateTime(2026, 12, 15, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 15, 15, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -432,9 +441,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 6,
                             AccentColor = "orange",
-                            CreatedAt = new DateTime(2026, 12, 2, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 2, 13, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Entregar ejemplar prestado en mostrador principal.",
-                            DueDate = new DateTime(2026, 12, 13, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 13, 17, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -449,9 +458,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 7,
-                            CreatedAt = new DateTime(2026, 12, 11, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 11, 15, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Compilar APK de vista previa y probar instalación en dispositivo físico.",
-                            DueDate = new DateTime(2026, 12, 18, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 18, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -463,9 +472,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 8,
-                            CreatedAt = new DateTime(2026, 12, 11, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 11, 18, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Aplicar diseño de eje vertical izquierdo en la versión de escritorio.",
-                            DueDate = new DateTime(2026, 12, 21, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 21, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -478,9 +487,9 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 9,
                             AccentColor = "yellow",
-                            CreatedAt = new DateTime(2026, 12, 12, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 12, 11, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Reponer cuadernos, marcadores y adaptadores USB.",
-                            DueDate = new DateTime(2026, 12, 19, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 19, 16, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -495,10 +504,10 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 10,
-                            CompletedAt = new DateTime(2026, 12, 8, 17, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 12, 4, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 12, 8, 17, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 4, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Agregar columna IsBlocked en Users y validar en cada request JWT.",
-                            DueDate = new DateTime(2026, 12, 9, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 9, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -510,10 +519,10 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 11,
-                            CompletedAt = new DateTime(2026, 12, 10, 14, 30, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 12, 6, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 12, 10, 14, 30, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 6, 12, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Confirmar eliminación en cascada de subtareas y SetNull en proyectos.",
-                            DueDate = new DateTime(2026, 12, 10, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 10, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -525,10 +534,10 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 12,
-                            CompletedAt = new DateTime(2026, 12, 14, 19, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 12, 9, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 12, 14, 19, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 9, 14, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Mostrar grilla de lunes a domingo con indicadores de color por tarea.",
-                            DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -540,10 +549,10 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 13,
-                            CompletedAt = new DateTime(2026, 12, 15, 16, 30, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 12, 10, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 12, 15, 16, 30, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 10, 16, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Métricas globales de usuarios, tareas, proyectos y leaderboard.",
-                            DueDate = new DateTime(2026, 12, 16, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 16, 12, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -555,9 +564,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 14,
-                            CreatedAt = new DateTime(2026, 12, 3, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 3, 15, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Reemplazado por la versión final entregada.",
-                            DueDate = new DateTime(2026, 12, 12, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 12, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = true,
@@ -569,9 +578,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 15,
-                            CreatedAt = new DateTime(2026, 12, 5, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 5, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Contactar proveedores y confirmar reserva en el Centro.",
-                            DueDate = new DateTime(2026, 12, 16, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 16, 19, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -587,9 +596,9 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 16,
-                            CreatedAt = new DateTime(2026, 12, 8, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 8, 12, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Enviar invitaciones finales y registrar confirmaciones.",
-                            DueDate = new DateTime(2026, 12, 20, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 20, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -601,10 +610,10 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 17,
-                            CompletedAt = new DateTime(2026, 11, 27, 15, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 11, 10, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 11, 27, 15, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 10, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Crear piezas gráficas para redes sociales.",
-                            DueDate = new DateTime(2026, 11, 28, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 11, 28, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = true,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -617,10 +626,10 @@ namespace ObliSem4Api.Migrations
                         {
                             Id = 18,
                             AccentColor = "blue",
-                            CompletedAt = new DateTime(2026, 12, 14, 11, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            CompletedAt = new DateTime(2026, 12, 14, 11, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Preparar y enviar resumen de actividades del mes.",
-                            DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Unspecified),
+                            DueDate = new DateTime(2026, 12, 15, 18, 0, 0, 0, DateTimeKind.Utc),
                             DueEmailSent = false,
                             DuePushSent = false,
                             IsDeleted = false,
@@ -675,7 +684,7 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             Email = "usuario1@email.com",
                             IsBlocked = false,
                             PasswordHash = "AQAAAAIAAYagAAAAEDa0Tr2RGh8pMlT+pWyynjOM67cOFDDrCFb81914fwqDXyjjzm2mxCcAdzrFyppglA==",
@@ -685,7 +694,7 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
                             Email = "usuario2@email.com",
                             IsBlocked = false,
                             PasswordHash = "AQAAAAIAAYagAAAAEMGBk2BNwWCoqfssZ0LtpGHRRhzX2eaPXFs4R0x/dBiVHCakBeaU19Shrc1D3tMlcg==",
@@ -695,7 +704,7 @@ namespace ObliSem4Api.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 1, 10, 0, 0, 0, DateTimeKind.Utc),
                             Email = "admin1@email.com",
                             IsBlocked = false,
                             PasswordHash = "AQAAAAIAAYagAAAAEL4cfJuv+haOT9QdNXmPl34/gDDQ0pJTUNZ+FYIw8AtXauoujp8ehwedy1GgSLyZ5g==",

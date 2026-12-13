@@ -104,6 +104,29 @@ namespace ObliSem4Api.Service
                         await tasksRepo.MarkDuePushSentAsync(task.Id);
                     }
                 }
+
+                // Aviso push inmediato (<24h: hoy o mañana) para proyectos activos con fecha de fin cercana
+                var projectsRepo = scope.ServiceProvider.GetRequiredService<IProjectsRepository>();
+                var todayLocal = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(now, UruguayTimeZone));
+                var dueProjects = await projectsRepo.GetDueSoonForPushAsync(todayLocal, todayLocal.AddDays(1));
+
+                foreach (var project in dueProjects)
+                {
+                    if (stoppingToken.IsCancellationRequested) break;
+                    if (string.IsNullOrWhiteSpace(project.User.FcmToken)) continue;
+
+                    var sent = await fcmService.SendProjectReminderAsync(
+                        project.User.FcmToken,
+                        project.Id,
+                        project.Name,
+                        project.Description,
+                        project.EndDate);
+
+                    if (sent)
+                    {
+                        await projectsRepo.MarkDuePushSentAsync(project.Id);
+                    }
+                }
             }
             catch (OperationCanceledException)
             {

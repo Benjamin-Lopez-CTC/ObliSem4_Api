@@ -1,6 +1,6 @@
 # Memorias — API Backend (`ObliSem4Api`)
 
-API REST en **.NET 10** con **Entity Framework Core**, **MySQL**, **JWT**, **Cloudinary** (archivos adjuntos) y **SMTP** (recordatorios automáticos por correo) para la plataforma **Memorias**.
+API REST en **.NET 10** con **Entity Framework Core**, **MySQL**, **JWT**, **Cloudinary** (archivos adjuntos), **SMTP** (recordatorios por correo) y **Firebase Admin** (notificaciones push FCM para la app móvil) para la plataforma **Memorias**.
 
 ---
 
@@ -45,6 +45,9 @@ Smtp__From=tu_correo@gmail.com
 Cloudinary__CloudName=TU_CLOUD_NAME
 Cloudinary__ApiKey=TU_API_KEY
 Cloudinary__ApiSecret=TU_API_SECRET
+
+# Opcional (solo necesario para enviar push FCM a la app móvil)
+Firebase__CredentialsPath=C:\ruta\a\tu-firebase-service-account.json
 ```
 
 Podés generar una clave segura para `Jwt__Key` con Node.js:
@@ -55,6 +58,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 - **SMTP (Gmail):** `Smtp__Password` debe ser una **Contraseña de aplicación** de 16 caracteres generada en la cuenta de Google (requiere verificación en 2 pasos), no la contraseña normal. También se puede usar Mailtrap.
 - **Cloudinary:** Creá una cuenta gratuita en [Cloudinary](https://cloudinary.com/) y copiá `Cloud Name`, `API Key` y `API Secret` desde el Dashboard.
+- **Firebase Admin (opcional):** Descargá el JSON de *Service Account* desde Firebase Console y apuntá `Firebase__CredentialsPath` a ese archivo. Si no está configurado, la API inicia normalmente con el envío push deshabilitado (`Push deshabilitado` en el log).
+- **Zona horaria:** Todas las fechas en MySQL se leen como UTC (`DateTimeKind.Utc`, serializadas con sufijo `Z`) y los correos de `DueTaskReminderService` se convierten automáticamente a hora de Uruguay (`UTC-3`).
 
 ### Paso 3: Restaurar paquetes y aplicar migraciones
 Desde `ObliSem4Api/ObliSem4Api/`:

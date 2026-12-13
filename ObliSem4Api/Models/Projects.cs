@@ -1,4 +1,4 @@
-﻿namespace ObliSem4Api.Models
+namespace ObliSem4Api.Models
 {
     public class Projects
     {
@@ -12,6 +12,7 @@
         public DateOnly? EndDate { get; set; }
         public string? AccentColor { get; set; }
         public bool IsDeleted { get; set; }
+        public bool DuePushSent { get; set; } = false;
         public DateTime CreatedAt { get; set; }
 
         public ICollection<Tasks> Tasks { get; set; } = new List<Tasks>();

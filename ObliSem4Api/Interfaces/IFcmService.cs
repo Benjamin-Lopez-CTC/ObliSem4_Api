@@ -1,4 +1,4 @@
-﻿namespace ObliSem4Api.Interfaces
+namespace ObliSem4Api.Interfaces
 {
     public interface IFcmService
     {
@@ -10,5 +10,12 @@
             string priority,
             DateTime? dueDateUtc,
             string type = "task_due");
+
+        Task<bool> SendProjectReminderAsync(
+            string fcmToken,
+            int projectId,
+            string name,
+            string? description,
+            DateOnly? endDate);
     }
 }

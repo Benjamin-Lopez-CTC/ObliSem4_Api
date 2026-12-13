@@ -1,4 +1,4 @@
-﻿using ObliSem4Api.Models;
+using ObliSem4Api.Models;
 using ObliSem4Api.DTO.Projects;
 using ObliSem4Api.DTO.Filters;
 
@@ -15,5 +15,7 @@ namespace ObliSem4Api.Interfaces
         Task<bool> SoftDeleteAsync(int id, int userId);
         Task<bool> RestoreAsync(int id, int userId);
         Task<bool> HardDeleteAsync(int id);
+        Task<List<Projects>> GetDueSoonForPushAsync(DateOnly todayLocal, DateOnly limitLocal);
+        Task MarkDuePushSentAsync(int projectId);
     }
 }

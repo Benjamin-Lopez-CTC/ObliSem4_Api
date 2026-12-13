@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ObliSem4Api.Data;
 using ObliSem4Api.DTO.Filters;
 using ObliSem4Api.Interfaces;
@@ -171,6 +171,29 @@ namespace ObliSem4Api.Repository
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<List<Projects>> GetDueSoonForPushAsync(DateOnly todayLocal, DateOnly limitLocal)
+        {
+            return await _context.Projects
+                .Include(p => p.User)
+                .Where(p => p.EndDate.HasValue
+                    && p.EndDate.Value >= todayLocal
+                    && p.EndDate.Value <= limitLocal
+                    && p.Status != "Completado"
+                    && p.Status != "Archivado"
+                    && !p.DuePushSent
+                    && !string.IsNullOrEmpty(p.User.FcmToken))
+                .ToListAsync();
+        }
+
+        public async Task MarkDuePushSentAsync(int projectId)
+        {
+            var project = await _context.Projects.FindAsync(projectId);
+            if (project == null) return;
+
+            project.DuePushSent = true;
+            await _context.SaveChangesAsync();
         }
     }
 }
